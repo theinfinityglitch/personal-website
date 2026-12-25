@@ -1,0 +1,1 @@
+-- A tiny, dependency-free static site generator
