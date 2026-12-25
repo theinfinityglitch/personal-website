@@ -24,12 +24,14 @@ a {
   background-color: var(--secondary-background);
   border-left: 1px solid var(--borders);
   border-right: 1px solid var(--borders);
-  width: min(100% - 2rem, 760px);
+  width: min(100% - 2rem, 960px);
   margin-inline: auto;
 }
 
 .page {
   height: 100vh;
+  padding: 1rem;
+  box-sizing: border-box;
 }
 
 .page h1 {
@@ -45,6 +47,7 @@ a {
 
 .header-bar .inner {
   height: 100%;
+  padding-inline: 1rem;
   box-sizing: border-box;
   display: flex;
   align-items: center;
