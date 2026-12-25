@@ -19,6 +19,8 @@ a {
   color: var(--main-accent);
 }
 
+/* page and header bar */
+
 .page,
 .header-bar .inner {
   background-color: var(--secondary-background);
@@ -33,7 +35,6 @@ a {
   padding: 1rem;
   box-sizing: border-box;
 }
-
 .page h1 {
   margin-top: 0;
 }
@@ -44,7 +45,6 @@ a {
   height: 76px;
   border-bottom: 1px solid var(--borders);
 }
-
 .header-bar .inner {
   height: 100%;
   padding-inline: 1rem;
@@ -53,4 +53,24 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.logo {
+  color: var(--main-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+nav a:hover,
+nav a:focus {
+  color: var(--main-accent);
 }
