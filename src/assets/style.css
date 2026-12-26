@@ -29,7 +29,7 @@ a {
   background-color: var(--secondary-background);
   border-left: 1px solid var(--borders);
   border-right: 1px solid var(--borders);
-  width: min(100% - 2rem, 960px);
+  width: min(100% - 2rem, 1280px);
   margin-inline: auto;
 }
 
