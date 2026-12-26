@@ -1,7 +1,6 @@
 const currentPath = window.location.pathname;
 
 document.querySelectorAll("nav a").forEach((link) => {
-  console.log(link);
   const linkPath = new URL(link.href).pathname;
 
   // Handle both "/" and "/index.html" as the home page
