@@ -1,31 +1,6 @@
 -- A tiny, dependency-free static site generator
 
-local function read_file(path)
-	local file, err = io.open(path, "r")
-	if not file then
-		error("Could not read " .. path .. ": " .. err)
-	end
-	local contents = file:read("*a")
-	file:close()
-
-	return contents
-end
-
-local function write_file(path, contents)
-	local file, err = io.open(path, "w")
-	if not file then
-		error("Could not write " .. path .. ": " .. err)
-	end
-	file:write(contents)
-	file:close()
-end
-
-local function make_directory(path)
-	local ok = os.execute('mkdir -p "' .. path .. '"')
-	if ok ~= true and ok ~= 0 then
-		error("Could not create directory " .. path)
-	end
-end
+local fs_helpers = require("generator.fs_helpers")
 
 local function render(template, values)
 	return (
@@ -38,9 +13,9 @@ local function render(template, values)
 	)
 end
 
-local layout = read_file("src/templates/layout.html")
-local header = read_file("src/components/header.html")
-local footer = read_file("src/components/footer.html")
+local layout = fs_helpers.read_file("src/templates/layout.html")
+local header = fs_helpers.read_file("src/components/header.html")
+local footer = fs_helpers.read_file("src/components/footer.html")
 
 local pages = {
 	{
@@ -67,7 +42,7 @@ local pages = {
 }
 
 for _, page in ipairs(pages) do
-	local content = read_file(page.source)
+	local content = fs_helpers.read_file(page.source)
 	local html = render(layout, {
 		title = page.title,
 		description = page.description,
@@ -78,14 +53,14 @@ for _, page in ipairs(pages) do
 	local output_path = "dist/" .. page.path
 	local directory = output_path:match("^(.*)/[^/]+$")
 	if directory then
-		make_directory(directory)
+		fs_helpers.make_directory(directory)
 	end
-	write_file(output_path, html)
+	fs_helpers.write_file(output_path, html)
 	print("Built " .. output_path)
 end
 
-make_directory("dist/assets")
-make_directory("dist/scripts")
-write_file("dist/assets/me.jpg", read_file("src/assets/me.jpg"))
-write_file("dist/assets/style.css", read_file("src/assets/style.css"))
-write_file("dist/scripts/index.js", read_file("src/scripts/index.js"))
+fs_helpers.make_directory("dist/assets")
+fs_helpers.make_directory("dist/scripts")
+fs_helpers.write_file("dist/assets/me.jpg", fs_helpers.read_file("src/assets/me.jpg"))
+fs_helpers.write_file("dist/assets/style.css", fs_helpers.read_file("src/assets/style.css"))
+fs_helpers.write_file("dist/scripts/index.js", fs_helpers.read_file("src/scripts/index.js"))
