@@ -24,7 +24,13 @@ local pages = {
 		title = "Page not found",
 		description = "404 - Page not found",
 	},
-	{ path = "index.html", source = "src/pages/home.html", title = "Home", description = "Creating stuff" },
+	{
+		path = "index.html",
+		source = "src/pages/home.html",
+		title = "Home",
+		description = "Creating stuff",
+		css = "/assets/home/style.css",
+	},
 	{ path = "blog/index.html", source = "src/pages/blog.html", title = "Blog", description = "Where I post stuff" },
 	{
 		path = "projects/index.html",
@@ -46,6 +52,7 @@ for _, page in ipairs(pages) do
 	local html = render(layout, {
 		title = page.title,
 		description = page.description,
+		page_css = page.css and '<link rel="stylesheet" href="' .. page.css .. '" />' or "",
 		header = header,
 		content = content,
 		footer = footer,
