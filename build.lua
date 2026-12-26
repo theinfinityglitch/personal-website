@@ -43,16 +43,28 @@ local header = read_file("src/components/header.html")
 local footer = read_file("src/components/footer.html")
 
 local pages = {
-	{ path = "index.html", source = "src/pages/home.html" },
-	{ path = "blog/index.html", source = "src/pages/blog.html" },
-	{ path = "projects/index.html", source = "src/pages/projects.html" },
-	{ path = "about/index.html", source = "src/pages/about.html" },
-	{ path = "contact/index.html", source = "src/pages/contact.html" },
+	{ path = "index.html", source = "src/pages/home.html", title = "Home", description = "Creating stuff" },
+	{ path = "blog/index.html", source = "src/pages/blog.html", title = "Blog", description = "Where I post stuff" },
+	{
+		path = "projects/index.html",
+		source = "src/pages/projects.html",
+		title = "Projects",
+		description = "Stuff that I made",
+	},
+	{ path = "about/index.html", source = "src/pages/about.html", title = "About", description = "About me" },
+	{
+		path = "contact/index.html",
+		source = "src/pages/contact.html",
+		title = "Contact",
+		description = "Ways to contact me",
+	},
 }
 
 for _, page in ipairs(pages) do
 	local content = read_file(page.source)
 	local html = render(layout, {
+		title = page.title,
+		description = page.description,
 		header = header,
 		content = content,
 		footer = footer,
