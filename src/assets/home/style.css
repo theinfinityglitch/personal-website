@@ -47,6 +47,60 @@
   max-width: 50ch;
 }
 
+/* Hero actions */
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--main-accent);
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.hero-button-primary {
+  background: var(--main-accent);
+  color: var(--main-background);
+}
+
+.hero-button-primary:hover,
+.hero-button-primary:focus-visible {
+  background: var(--secondary-accent);
+  border-color: var(--secondary-accent);
+  color: var(--main-background);
+}
+
+.hero-button-secondary {
+  background: transparent;
+  color: var(--main-accent);
+}
+
+.hero-button-secondary:hover,
+.hero-button-secondary:focus-visible {
+  background: var(--main-accent);
+  color: var(--main-background);
+}
+
+.hero-button:focus-visible {
+  outline: 2px solid var(--secondary-accent);
+  outline-offset: 3px;
+}
+
 @media (max-width: 640px) {
   .hero {
     flex-direction: column;

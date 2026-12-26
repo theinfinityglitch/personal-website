@@ -33,9 +33,9 @@ local pages = {
 	},
 	{ path = "blog/index.html", source = "src/pages/blog.html", title = "Blog", description = "Where I post stuff" },
 	{
-		path = "projects/index.html",
-		source = "src/pages/projects.html",
-		title = "Projects",
+		path = "portfolio/index.html",
+		source = "src/pages/portfolio.html",
+		title = "Portfolio",
 		description = "Stuff that I made",
 	},
 	{ path = "about/index.html", source = "src/pages/about.html", title = "About", description = "About me" },
