@@ -43,6 +43,12 @@ local header = read_file("src/components/header.html")
 local footer = read_file("src/components/footer.html")
 
 local pages = {
+	{
+		path = "404.html",
+		source = "src/pages/404.html",
+		title = "Page not found",
+		description = "404 - Page not found",
+	},
 	{ path = "index.html", source = "src/pages/home.html", title = "Home", description = "Creating stuff" },
 	{ path = "blog/index.html", source = "src/pages/blog.html", title = "Blog", description = "Where I post stuff" },
 	{
