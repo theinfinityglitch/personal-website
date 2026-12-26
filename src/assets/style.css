@@ -5,6 +5,7 @@
   --main-text: #c5cdd6;
   --muted-text: #758393;
   --main-accent: #00a5ff;
+  --secondary-accent: #59b9f5;
 }
 
 body {
@@ -72,9 +73,13 @@ nav a {
   color: var(--muted-text);
   text-decoration: none;
 }
+nav a:active,
+nav a[aria-current="page"] {
+  color: var(--main-accent);
+}
 nav a:hover,
 nav a:focus {
-  color: var(--main-accent);
+  color: var(--secondary-accent);
 }
 
 /* Footer bar */
