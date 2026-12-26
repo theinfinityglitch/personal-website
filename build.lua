@@ -86,5 +86,6 @@ end
 
 make_directory("dist/assets")
 make_directory("dist/scripts")
+write_file("dist/assets/me.jpg", read_file("src/assets/me.jpg"))
 write_file("dist/assets/style.css", read_file("src/assets/style.css"))
 write_file("dist/scripts/index.js", read_file("src/scripts/index.js"))
