@@ -59,8 +59,5 @@ for _, page in ipairs(pages) do
 	print("Built " .. output_path)
 end
 
-fs_helpers.make_directory("dist/assets")
-fs_helpers.make_directory("dist/scripts")
-fs_helpers.write_file("dist/assets/me.jpg", fs_helpers.read_file("src/assets/me.jpg"))
-fs_helpers.write_file("dist/assets/style.css", fs_helpers.read_file("src/assets/style.css"))
-fs_helpers.write_file("dist/scripts/index.js", fs_helpers.read_file("src/scripts/index.js"))
+fs_helpers.copy_directory("src/assets", "dist/assets")
+fs_helpers.copy_directory("src/scripts", "dist/scripts")

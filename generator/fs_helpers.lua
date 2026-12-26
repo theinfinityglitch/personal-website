@@ -1,7 +1,7 @@
 local fs_helpers = {}
 
 function fs_helpers.read_file(path)
-	local file, err = io.open(path, "r")
+	local file, err = io.open(path, "rb")
 	if not file then
 		error("Could not read " .. path .. ": " .. err)
 	end
@@ -12,7 +12,7 @@ function fs_helpers.read_file(path)
 end
 
 function fs_helpers.write_file(path, contents)
-	local file, err = io.open(path, "w")
+	local file, err = io.open(path, "wb")
 	if not file then
 		error("Could not write " .. path .. ": " .. err)
 	end
@@ -27,7 +27,7 @@ function fs_helpers.make_directory(path)
 	end
 end
 
-function fs_helpers.scan_dir(path)
+local function scan_dir(path)
 	local directories = {}
 	local files = {}
 
@@ -51,6 +51,21 @@ function fs_helpers.scan_dir(path)
 	dir_handle:close()
 	file_handle:close()
 	return directories, files
+end
+
+function fs_helpers.copy_directory(source, destination)
+	fs_helpers.make_directory(destination)
+
+	local directories, files = scan_dir(source)
+	for _, directory in ipairs(directories) do
+		local relative_path = directory:sub(#source + 2)
+		fs_helpers.make_directory(destination .. "/" .. relative_path)
+	end
+
+	for _, file in ipairs(files) do
+		local relative_path = file:sub(#source + 2)
+		fs_helpers.write_file(destination .. "/" .. relative_path, fs_helpers.read_file(file))
+	end
 end
 
 return fs_helpers
