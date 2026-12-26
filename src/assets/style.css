@@ -161,6 +161,8 @@ nav a:focus {
   .hero-image {
     flex-basis: auto;
     width: min(65vw, 280px);
+    align-self: center;
+    order: -1;
   }
 
   .hero-content h1 {
