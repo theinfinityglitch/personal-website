@@ -27,7 +27,7 @@ function fs_helpers.make_directory(path)
 	end
 end
 
-local function scan_dir(path)
+function fs_helpers.scan_dir(path)
 	local directories = {}
 	local files = {}
 
@@ -56,7 +56,7 @@ end
 function fs_helpers.copy_directory(source, destination)
 	fs_helpers.make_directory(destination)
 
-	local directories, files = scan_dir(source)
+	local directories, files = fs_helpers.scan_dir(source)
 	for _, directory in ipairs(directories) do
 		local relative_path = directory:sub(#source + 2)
 		fs_helpers.make_directory(destination .. "/" .. relative_path)

@@ -14,6 +14,56 @@ local function render(template, values)
 	)
 end
 
+local function escape_html(value)
+	return tostring(value or "")
+		:gsub("&", "&amp;")
+		:gsub("<", "&lt;")
+		:gsub(">", "&gt;")
+		:gsub('"', "&quot;")
+		:gsub("'", "&#39;")
+end
+
+local project_card_template = fs_helpers.read_file("src/components/project_card.html")
+
+local function render_project_card(slug, data)
+	local title = data.Title or slug
+	local cover = '<div class="project-card-placeholder" aria-hidden="true"><span>Project</span></div>'
+	if data.Cover and data.Cover ~= "" then
+		cover = '<img class="project-card-cover" src="' .. escape_html(data.Cover) .. '" alt="" loading="lazy" />'
+	end
+
+	local tags = ""
+	if data.Tags and #data.Tags > 0 then
+		local tag_items = {}
+		for _, tag in ipairs(data.Tags) do
+			tag_items[#tag_items + 1] = "<li>" .. escape_html(tag) .. "</li>"
+		end
+		tags = '<ul class="project-tags" aria-label="Project categories">' .. table.concat(tag_items) .. "</ul>"
+	end
+
+	return render(project_card_template, {
+		cover = cover,
+		title = escape_html(title),
+		description = escape_html(data.Description or ""),
+		tags = tags,
+	})
+end
+
+local function render_project_cards()
+	local cards = {}
+	local _, files = fs_helpers.scan_dir("portfolio")
+	for _, path in ipairs(files) do
+		if path:match("%.md$") then
+			local source = fs_helpers.read_file(path)
+			local slug = path:match("([^/]+)%.md$")
+			local values = markdown.parse_front_matter(source)
+
+			cards[#cards + 1] = render_project_card(slug, values)
+		end
+	end
+	return table.concat(cards, "\n")
+end
+
 local layout = fs_helpers.read_file("src/templates/layout.html")
 local header = fs_helpers.read_file("src/components/header.html")
 local footer = fs_helpers.read_file("src/components/footer.html")
@@ -51,6 +101,9 @@ local pages = {
 
 for _, page in ipairs(pages) do
 	local content = fs_helpers.read_file(page.source)
+	if page.path == "portfolio/index.html" then
+		content = render(content, { projects = render_project_cards() })
+	end
 	local html = render(layout, {
 		title = page.title,
 		description = page.description,
