@@ -1,6 +1,7 @@
 -- A tiny, dependency-free static site generator
 
 local fs_helpers = require("generator.fs_helpers")
+local markdown = require("generator.markdown")
 
 local function render(template, values)
 	return (
