@@ -38,6 +38,7 @@ local pages = {
 		source = "src/pages/portfolio.html",
 		title = "Portfolio",
 		description = "Stuff that I made",
+		css = "/assets/portfolio/style.css",
 	},
 	{ path = "about/index.html", source = "src/pages/about.html", title = "About", description = "About me" },
 	{
