@@ -66,6 +66,7 @@ a {
 
 nav {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
 }
@@ -80,6 +81,34 @@ nav a[aria-current="page"] {
 nav a:hover,
 nav a:focus {
   color: var(--secondary-accent);
+}
+
+nav .nav-contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--main-accent);
+  box-sizing: border-box;
+  color: var(--main-accent);
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+nav .nav-contact:hover,
+nav .nav-contact:focus-visible {
+  background: var(--main-accent);
+  border-color: var(--main-accent);
+  color: var(--main-background);
+}
+
+nav .nav-contact:focus-visible {
+  outline: 2px solid var(--secondary-accent);
+  outline-offset: 3px;
 }
 
 /* Footer bar */
