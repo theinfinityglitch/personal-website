@@ -7,3 +7,9 @@ Tools: Godot Engine;
 Platforms: Windows; Linux;
 Stores: https://theinfinityglitch.itch.io/death-by-healer;
 ---
+
+My third game jam finished, second game jam in team that gone alright. The game was made for the [Mini Jam 208: Inverted](https://itch.io/jam/mini-jam-208-inverted).
+
+We were 5 members, with 2 programmers, 1 game designer, 1 artist and 1 music and sfx guy.
+
+On the game you heal enemies until they explode, exploding the enemies is the only way to deal damage to other enemies, so the enemies are the only real weapons in the game.
