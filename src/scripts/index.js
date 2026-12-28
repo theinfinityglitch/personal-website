@@ -8,8 +8,9 @@ document.querySelectorAll("nav a").forEach((link) => {
   const isHome =
     (currentPath === "/" || currentPath.endsWith("/index.html")) &&
     (linkPath === "/" || linkPath.endsWith("/index.html"));
+  const isSection = linkPath !== "/" && currentPath.startsWith(linkPath);
 
-  if (isHome || currentPath === linkPath) {
+  if (isHome || currentPath === linkPath || isSection) {
     link.classList.add("active");
     link.setAttribute("aria-current", "page");
   }
