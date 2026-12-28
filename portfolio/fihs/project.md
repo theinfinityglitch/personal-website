@@ -8,7 +8,7 @@ Platforms: Windows; Linux;
 Stores: https://team-fihs.itch.io/fihs;
 ---
 
-Fihs was my first jam game finished. And the first game that I made with a team.
+Fihs was my first jam game finished. And the first game that I made with a team. The game was made for the [Brainless Mini-Game-Jam](https://itch.io/jam/brainless-mini-game-jam).
 
 It's a simple game about relaxing and fishing trying to get as many fihs, until you can't keep up with the ever increasing quota. Accompanied by calm music and ambient sounds.
 

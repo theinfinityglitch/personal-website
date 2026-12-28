@@ -17,9 +17,17 @@ local function parse_inline(text)
 
 	while position <= #text do
 		local start_pos, end_pos, emphasized = text:find("_([^_]+)_", position)
+		local part_type = "emphasis"
+		local link_text, link_url
 		local asterisk_start, asterisk_end, asterisk_emphasized = text:find("%*([^%*]+)%*", position)
 		if asterisk_start and (not start_pos or asterisk_start < start_pos) then
 			start_pos, end_pos, emphasized = asterisk_start, asterisk_end, asterisk_emphasized
+		end
+		local link_start, link_end, parsed_link_text, parsed_link_url = text:find("%[([^%]]+)%]%(([^%)]+)%)", position)
+		if link_start and (not start_pos or link_start < start_pos) then
+			start_pos, end_pos = link_start, link_end
+			link_text, link_url = parsed_link_text, parsed_link_url
+			part_type = "link"
 		end
 
 		if not start_pos then
@@ -29,7 +37,11 @@ local function parse_inline(text)
 		if start_pos > position then
 			parts[#parts + 1] = { type = "text", text = text:sub(position, start_pos - 1) }
 		end
-		parts[#parts + 1] = { type = "emphasis", text = emphasized }
+		if part_type == "link" then
+			parts[#parts + 1] = { type = "link", text = link_text, href = link_url }
+		else
+			parts[#parts + 1] = { type = "emphasis", text = emphasized }
+		end
 		position = end_pos + 1
 	end
 

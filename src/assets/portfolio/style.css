@@ -243,6 +243,17 @@
   margin: 0 0 1.25rem;
 }
 
+.project-page-body a {
+  color: var(--main-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.project-page-body a:hover,
+.project-page-body a:focus-visible {
+  color: var(--secondary-accent);
+}
+
 .project-body-image {
   margin: 1.5rem 0;
 }

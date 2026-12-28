@@ -23,6 +23,16 @@ local function escape_html(value)
 		:gsub("'", "&#39;")
 end
 
+local function is_safe_link(href)
+	local lower_href = href:lower()
+	return lower_href:match("^https?://")
+		or lower_href:match("^mailto:")
+		or href:match("^/")
+		or href:match("^#")
+		or href:match("^%./")
+		or href:match("^%.%./")
+end
+
 local function project_asset_url(slug, path)
 	if path:match("^/") or path:match("^https?://") then
 		return path
@@ -120,6 +130,9 @@ local function render_project_body(blocks, slug)
 			for _, part in ipairs(block.parts or {}) do
 				if part.type == "emphasis" then
 					parts[#parts + 1] = "<em>" .. escape_html(part.text) .. "</em>"
+				elseif part.type == "link" and is_safe_link(part.href) then
+					parts[#parts + 1] = '<a href="' .. escape_html(part.href) .. '">'
+						.. escape_html(part.text) .. "</a>"
 				else
 					parts[#parts + 1] = escape_html(part.text)
 				end
