@@ -1,5 +1,12 @@
 local markdown = {}
 
+local list_fields = {
+	Tags = true,
+	Tools = true,
+	Platforms = true,
+	Stores = true,
+}
+
 local function trim(value)
 	return value:match("^%s*(.-)%s*$")
 end
@@ -77,15 +84,15 @@ function markdown.parse_front_matter(source)
 	for line in front_matter:gmatch("[^\r\n]+") do
 		local key, value = line:match("^%s*([%w_%-]+)%s*:%s*(.-)%s*$")
 		if key then
-			if key == "Tags" then
-				local tags = {}
-				for tag in (value .. ";"):gmatch("(.-);") do
-					local trimmed_tag = tag:match("^%s*(.-)%s*$")
-					if trimmed_tag ~= "" then
-						tags[#tags + 1] = trimmed_tag
+			if list_fields[key] then
+				local items = {}
+				for item in (value .. ";"):gmatch("(.-);") do
+					local trimmed_item = item:match("^%s*(.-)%s*$")
+					if trimmed_item ~= "" then
+						items[#items + 1] = trimmed_item
 					end
 				end
-				values[key] = tags
+				values[key] = items
 			else
 				values[key] = value
 			end

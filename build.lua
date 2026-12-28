@@ -31,6 +31,56 @@ local function project_asset_url(slug, path)
 	return "/assets/portfolio/" .. slug .. "/" .. path:gsub("^assets/", "")
 end
 
+local metadata_icons = {
+	["godot engine"] = "godotengine",
+	["windows"] = "windows11",
+	["windows 11"] = "windows11",
+	["linux"] = "linux",
+	["itch.io"] = "itchdotio",
+}
+
+local function metadata_icon(value)
+	local icon = metadata_icons[value:lower()]
+	if not icon then
+		return ""
+	end
+	return '<span class="project-meta-icon icon-' .. icon .. '" aria-hidden="true"></span>'
+end
+
+local function render_metadata_section(label, items, kind)
+	if not items or #items == 0 then
+		return ""
+	end
+
+	local rows = {}
+	for _, item in ipairs(items) do
+		if kind == "stores" then
+			local host = item:match("^https?://([^/]+)") or item
+			local store_name = host:gsub("^www%.", "")
+			if store_name:find("itch%.io") then
+				store_name = "Itch.io"
+			end
+			local icon = metadata_icon(store_name)
+			rows[#rows + 1] = '<li class="project-store-item"><a class="project-store-link" href="' .. escape_html(item)
+				.. '">' .. icon .. escape_html(store_name) .. "</a></li>"
+		else
+			local icon = metadata_icon(item)
+			rows[#rows + 1] = "<li>" .. icon .. "<span>" .. escape_html(item) .. "</span></li>"
+		end
+	end
+
+	local list_class = kind == "tags" and "project-tags" or "project-meta-list"
+	return '<section class="project-meta-section"><h3>' .. escape_html(label) .. "</h3><ul class=\""
+		.. list_class .. '" aria-label="' .. escape_html(label) .. '">' .. table.concat(rows) .. "</ul></section>"
+end
+
+local function render_project_metadata(data)
+	return render_metadata_section("Categories", data.Tags, "tags")
+		.. render_metadata_section("Tools", data.Tools, "tools")
+		.. render_metadata_section("Platforms", data.Platforms, "platforms")
+		.. render_metadata_section("Available at", data.Stores, "stores")
+end
+
 local project_card_template = fs_helpers.read_file("src/components/project_card.html")
 
 local function render_project_card(slug, data)
@@ -46,9 +96,11 @@ local function render_project_card(slug, data)
 	if data.Tags and #data.Tags > 0 then
 		local tag_items = {}
 		for _, tag in ipairs(data.Tags) do
-			tag_items[#tag_items + 1] = "<li>" .. escape_html(tag) .. "</li>"
+			tag_items[#tag_items + 1] = "<li><span>" .. escape_html(tag) .. "</span></li>"
 		end
-		tags = '<ul class="project-tags" aria-label="Project categories">' .. table.concat(tag_items) .. "</ul>"
+		tags = '<ul class="project-tags" aria-label="Project categories">'
+			.. table.concat(tag_items)
+			.. "</ul>"
 	end
 
 	return render(project_card_template, {
@@ -108,20 +160,11 @@ local function render_project_page(slug, data)
 			.. '" alt="' .. escape_html(title) .. ' cover image" />'
 	end
 
-	local tags = ""
-	if data.Tags and #data.Tags > 0 then
-		local tag_items = {}
-		for _, tag in ipairs(data.Tags) do
-			tag_items[#tag_items + 1] = "<li>" .. escape_html(tag) .. "</li>"
-		end
-		tags = '<ul class="project-tags" aria-label="Project categories">' .. table.concat(tag_items) .. "</ul>"
-	end
-
 	local content = render(fs_helpers.read_file("src/pages/project.html"), {
 		project_title = escape_html(title),
 		project_description = escape_html(data.Description or ""),
 		project_cover = cover,
-		project_tags = tags,
+		project_metadata = render_project_metadata(data),
 		project_body = render_project_body(data.Body, slug),
 	})
 	return content, title
