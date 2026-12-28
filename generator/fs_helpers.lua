@@ -27,6 +27,12 @@ function fs_helpers.make_directory(path)
 	end
 end
 
+function fs_helpers.directory_exists(path)
+	local safe_path = path:gsub("'", "'\\''")
+	local ok = os.execute("test -d '" .. safe_path .. "'")
+	return ok == true or ok == 0
+end
+
 function fs_helpers.scan_dir(path)
 	local directories = {}
 	local files = {}

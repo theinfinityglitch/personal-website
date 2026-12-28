@@ -23,13 +23,23 @@ local function escape_html(value)
 		:gsub("'", "&#39;")
 end
 
+local function project_asset_url(slug, path)
+	if path:match("^/") or path:match("^https?://") then
+		return path
+	end
+
+	return "/assets/portfolio/" .. slug .. "/" .. path:gsub("^assets/", "")
+end
+
 local project_card_template = fs_helpers.read_file("src/components/project_card.html")
 
 local function render_project_card(slug, data)
 	local title = data.Title or slug
 	local cover = '<div class="project-card-placeholder" aria-hidden="true"><span>Project</span></div>'
 	if data.Cover and data.Cover ~= "" then
-		cover = '<img class="project-card-cover" src="' .. escape_html(data.Cover) .. '" alt="" loading="lazy" />'
+		cover = '<img class="project-card-cover" src="'
+			.. escape_html(project_asset_url(slug, data.Cover))
+			.. '" alt="" loading="lazy" />'
 	end
 
 	local tags = ""
@@ -42,7 +52,7 @@ local function render_project_card(slug, data)
 	end
 
 	return render(project_card_template, {
-		url = "/portfolio/" .. slug,
+		url = "/portfolio/" .. slug .. "/",
 		cover = cover,
 		title = escape_html(title),
 		description = escape_html(data.Description or ""),
@@ -50,7 +60,7 @@ local function render_project_card(slug, data)
 	})
 end
 
-local function render_project_body(blocks)
+local function render_project_body(blocks, slug)
 	local html = {}
 	for _, block in ipairs(blocks or {}) do
 		if block.type == "paragraph" then
@@ -65,7 +75,7 @@ local function render_project_body(blocks)
 			html[#html + 1] = "<p>" .. table.concat(parts) .. "</p>"
 		elseif block.type == "image" then
 			html[#html + 1] = '<figure class="project-body-image"><img src="'
-				.. escape_html(block.src)
+				.. escape_html(project_asset_url(slug, block.src))
 				.. '" alt="'
 				.. escape_html(block.alt)
 				.. '" loading="lazy" /></figure>'
@@ -79,9 +89,9 @@ local function render_project_cards()
 	local _, files = fs_helpers.scan_dir("portfolio")
 	table.sort(files)
 	for _, path in ipairs(files) do
-		if path:match("%.md$") then
+		local slug = path:match("^portfolio/([^/]+)/project%.md$")
+		if slug then
 			local source = fs_helpers.read_file(path)
-			local slug = path:match("([^/]+)%.md$")
 			local values = markdown.parse_document(source)
 
 			cards[#cards + 1] = render_project_card(slug, values)
@@ -94,7 +104,7 @@ local function render_project_page(slug, data)
 	local title = data.Title or slug
 	local cover = ""
 	if data.Cover and data.Cover ~= "" then
-		cover = '<img class="project-page-cover" src="' .. escape_html(data.Cover)
+		cover = '<img class="project-page-cover" src="' .. escape_html(project_asset_url(slug, data.Cover))
 			.. '" alt="' .. escape_html(title) .. ' cover image" />'
 	end
 
@@ -112,7 +122,7 @@ local function render_project_page(slug, data)
 		project_description = escape_html(data.Description or ""),
 		project_cover = cover,
 		project_tags = tags,
-		project_body = render_project_body(data.Body),
+		project_body = render_project_body(data.Body, slug),
 	})
 	return content, title
 end
@@ -177,9 +187,9 @@ end
 local _, project_files = fs_helpers.scan_dir("portfolio")
 table.sort(project_files)
 for _, path in ipairs(project_files) do
-	if path:match("%.md$") then
+	local slug = path:match("^portfolio/([^/]+)/project%.md$")
+	if slug then
 		local source = fs_helpers.read_file(path)
-		local slug = path:match("([^/]+)%.md$")
 		local data = markdown.parse_document(source)
 		local content, title = render_project_page(slug, data)
 		local html = render(layout, {
@@ -198,4 +208,13 @@ for _, path in ipairs(project_files) do
 end
 
 fs_helpers.copy_directory("src/assets", "dist/assets")
+for _, path in ipairs(project_files) do
+	local slug = path:match("^portfolio/([^/]+)/project%.md$")
+	if slug then
+		local assets_directory = "portfolio/" .. slug .. "/assets"
+		if fs_helpers.directory_exists(assets_directory) then
+			fs_helpers.copy_directory(assets_directory, "dist/assets/portfolio/" .. slug)
+		end
+	end
+end
 fs_helpers.copy_directory("src/scripts", "dist/scripts")
