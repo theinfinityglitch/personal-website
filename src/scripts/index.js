@@ -29,7 +29,10 @@ if (navToggle && mainNav) {
   navToggle.addEventListener("click", () => {
     const isOpen = navToggle.getAttribute("aria-expanded") === "true";
     navToggle.setAttribute("aria-expanded", String(!isOpen));
-    navToggle.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
+    navToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Open navigation menu" : "Close navigation menu",
+    );
     mainNav.classList.toggle("is-open", !isOpen);
   });
 
@@ -38,13 +41,18 @@ if (navToggle && mainNav) {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
+    if (
+      event.key === "Escape" &&
+      navToggle.getAttribute("aria-expanded") === "true"
+    ) {
       closeMenu();
       navToggle.focus();
     }
   });
 
-  window.matchMedia("(min-width: 761px)").addEventListener("change", (event) => {
-    if (event.matches) closeMenu();
-  });
+  window
+    .matchMedia("(min-width: 761px)")
+    .addEventListener("change", (event) => {
+      if (event.matches) closeMenu();
+    });
 }
