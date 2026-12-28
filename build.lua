@@ -141,6 +141,8 @@ local function render_project_body(blocks, slug)
 			for _, part in ipairs(block.parts or {}) do
 				if part.type == "emphasis" then
 					parts[#parts + 1] = "<em>" .. escape_html(part.text) .. "</em>"
+				elseif part.type == "strong" then
+					parts[#parts + 1] = "<strong>" .. escape_html(part.text) .. "</strong>"
 				elseif part.type == "link" and is_safe_link(part.href) then
 					parts[#parts + 1] = '<a href="'
 						.. escape_html(part.href)
