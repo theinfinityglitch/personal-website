@@ -71,8 +71,12 @@ local function render_metadata_section(label, items, kind)
 				store_name = "Itch.io"
 			end
 			local icon = metadata_icon(store_name)
-			rows[#rows + 1] = '<li class="project-store-item"><a class="project-store-link" href="' .. escape_html(item)
-				.. '">' .. icon .. escape_html(store_name) .. "</a></li>"
+			rows[#rows + 1] = '<li class="project-store-item"><a class="project-store-link" href="'
+				.. escape_html(item)
+				.. '">'
+				.. icon
+				.. escape_html(store_name)
+				.. "</a></li>"
 		else
 			local icon = metadata_icon(item)
 			rows[#rows + 1] = "<li>" .. icon .. "<span>" .. escape_html(item) .. "</span></li>"
@@ -80,8 +84,15 @@ local function render_metadata_section(label, items, kind)
 	end
 
 	local list_class = kind == "tags" and "project-tags" or "project-meta-list"
-	return '<section class="project-meta-section"><h3>' .. escape_html(label) .. "</h3><ul class=\""
-		.. list_class .. '" aria-label="' .. escape_html(label) .. '">' .. table.concat(rows) .. "</ul></section>"
+	return '<section class="project-meta-section"><h3>'
+		.. escape_html(label)
+		.. '</h3><ul class="'
+		.. list_class
+		.. '" aria-label="'
+		.. escape_html(label)
+		.. '">'
+		.. table.concat(rows)
+		.. "</ul></section>"
 end
 
 local function render_project_metadata(data)
@@ -108,9 +119,7 @@ local function render_project_card(slug, data)
 		for _, tag in ipairs(data.Tags) do
 			tag_items[#tag_items + 1] = "<li><span>" .. escape_html(tag) .. "</span></li>"
 		end
-		tags = '<ul class="project-tags" aria-label="Project categories">'
-			.. table.concat(tag_items)
-			.. "</ul>"
+		tags = '<ul class="project-tags" aria-label="Project categories">' .. table.concat(tag_items) .. "</ul>"
 	end
 
 	return render(project_card_template, {
@@ -131,8 +140,11 @@ local function render_project_body(blocks, slug)
 				if part.type == "emphasis" then
 					parts[#parts + 1] = "<em>" .. escape_html(part.text) .. "</em>"
 				elseif part.type == "link" and is_safe_link(part.href) then
-					parts[#parts + 1] = '<a href="' .. escape_html(part.href) .. '">'
-						.. escape_html(part.text) .. "</a>"
+					parts[#parts + 1] = '<a href="'
+						.. escape_html(part.href)
+						.. '">'
+						.. escape_html(part.text)
+						.. "</a>"
 				else
 					parts[#parts + 1] = escape_html(part.text)
 				end
@@ -149,6 +161,51 @@ local function render_project_body(blocks, slug)
 		end
 	end
 	return table.concat(html, "\n")
+end
+
+local function render_project_gallery(slug, title)
+	local gallery_directory = "portfolio/" .. slug .. "/assets/gallery"
+	if not fs_helpers.directory_exists(gallery_directory) then
+		return ""
+	end
+
+	local _, files = fs_helpers.scan_dir(gallery_directory)
+	table.sort(files)
+	local images = {}
+	local image_extensions = { png = true, jpg = true, jpeg = true, gif = true, webp = true, avif = true }
+	for _, path in ipairs(files) do
+		local extension = path:match("%.([^%.]+)$")
+		if extension and image_extensions[extension:lower()] then
+			local filename = path:match("([^/]+)$"):gsub("%.[^.]+$", "")
+			local project_prefix = slug .. "_"
+			if filename:sub(1, #project_prefix):lower() == project_prefix:lower() then
+				filename = filename:sub(#project_prefix + 1)
+			end
+			filename = filename:gsub("_", " ")
+			local caption = filename:sub(1, 1):upper() .. filename:sub(2)
+			local image_url = escape_html(project_asset_url(slug, path:sub(#("portfolio/" .. slug .. "/") + 1)))
+			local alt = escape_html(title .. " — " .. caption)
+			images[#images + 1] = '<figure class="project-gallery-item"><a href="'
+				.. image_url
+				.. '" aria-label="Open full-size image: '
+				.. alt
+				.. '"><img src="'
+				.. image_url
+				.. '" alt="'
+				.. alt
+				.. '" loading="lazy" /></a><figcaption>'
+				.. escape_html(caption)
+				.. "</figcaption></figure>"
+		end
+	end
+
+	if #images == 0 then
+		return ""
+	end
+
+	return '<section class="project-gallery" aria-label="Project screenshots"><div class="project-gallery-grid" role="region" tabindex="0" aria-label="Scrollable project screenshots">'
+		.. table.concat(images, "\n")
+		.. "</div></section>"
 end
 
 local function render_project_cards()
@@ -171,8 +228,11 @@ local function render_project_page(slug, data)
 	local title = data.Title or slug
 	local cover = ""
 	if data.Cover and data.Cover ~= "" then
-		cover = '<img class="project-page-cover" src="' .. escape_html(project_asset_url(slug, data.Cover))
-			.. '" alt="' .. escape_html(title) .. ' cover image" />'
+		cover = '<img class="project-page-cover" src="'
+			.. escape_html(project_asset_url(slug, data.Cover))
+			.. '" alt="'
+			.. escape_html(title)
+			.. ' cover image" />'
 	end
 
 	local content = render(fs_helpers.read_file("src/pages/project.html"), {
@@ -180,6 +240,7 @@ local function render_project_page(slug, data)
 		project_description = escape_html(data.Description or ""),
 		project_cover = cover,
 		project_metadata = render_project_metadata(data),
+		project_gallery = render_project_gallery(slug, title),
 		project_body = render_project_body(data.Body, slug),
 	})
 	return content, title

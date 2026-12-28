@@ -224,19 +224,84 @@
   max-width: 68ch;
 }
 
+.project-gallery {
+  margin: 0;
+}
+
+.project-gallery-grid {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  scrollbar-color: var(--muted-text) var(--secondary-background);
+  scrollbar-width: thin;
+}
+
+.project-gallery-grid:focus-visible {
+  outline: 2px solid var(--secondary-accent);
+  outline-offset: 2px;
+}
+
+.project-gallery-item {
+  flex: 0 0 clamp(14rem, 38%, 20rem);
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.project-gallery-item a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--borders);
+  background: var(--main-background);
+}
+
+.project-gallery-item a:hover,
+.project-gallery-item a:focus-visible {
+  border-color: var(--main-accent);
+}
+
+.project-gallery-item a:focus-visible {
+  outline: 2px solid var(--secondary-accent);
+  outline-offset: 2px;
+}
+
+.project-gallery-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.project-gallery-item figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted-text);
+  font-size: 0.85rem;
+}
+
 .project-page-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
-  grid-template-areas: "body info";
+  grid-template-areas: "main info";
   align-items: start;
   gap: clamp(1.5rem, 4vw, 3rem);
   margin-top: 2rem;
 }
 
+.project-page-main {
+  grid-area: main;
+  min-width: 0;
+}
+
 .project-page-body {
-  grid-area: body;
   max-width: 72ch;
   line-height: 1.7;
+}
+
+.project-gallery + .project-page-body {
+  margin-top: 2rem;
 }
 
 .project-page-body p {
@@ -313,7 +378,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "info"
-      "body";
+      "main";
     gap: 1.5rem;
   }
 
