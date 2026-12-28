@@ -1,12 +1,20 @@
 <article class="project-page">
   <a class="project-page-back" href="/portfolio">← All projects</a>
-  {{project_cover}}
   <header class="project-page-heading">
     <h1>{{project_title}}</h1>
     <p>{{project_description}}</p>
-    {{project_tags}}
   </header>
-  <div class="project-page-body">
-    {{project_body}}
+  <div class="project-page-layout">
+    <div class="project-page-body">
+      {{project_body}}
+    </div>
+    <aside class="project-info-card" aria-label="Project information">
+      {{project_cover}}
+      <div class="project-info-content">
+        <h2>Project info</h2>
+        <h3>Categories</h3>
+        {{project_tags}}
+      </div>
+    </aside>
   </div>
 </article>

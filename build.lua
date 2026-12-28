@@ -94,7 +94,8 @@ local function render_project_page(slug, data)
 	local title = data.Title or slug
 	local cover = ""
 	if data.Cover and data.Cover ~= "" then
-		cover = '<img class="project-page-cover" src="' .. escape_html(data.Cover) .. '" alt="" />'
+		cover = '<img class="project-page-cover" src="' .. escape_html(data.Cover)
+			.. '" alt="' .. escape_html(title) .. ' cover image" />'
 	end
 
 	local tags = ""
