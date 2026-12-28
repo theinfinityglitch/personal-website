@@ -80,7 +80,7 @@ local function render_metadata_section(label, items, kind)
 				.. escape_html(store_name)
 				.. "</a></li>"
 		else
-			local icon = metadata_icon(item)
+			local icon = kind == "tags" and "" or metadata_icon(item)
 			rows[#rows + 1] = "<li>" .. icon .. "<span>" .. escape_html(item) .. "</span></li>"
 		end
 	end

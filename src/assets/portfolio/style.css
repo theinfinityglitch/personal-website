@@ -181,12 +181,15 @@
   mask-image: url("/assets/icons/itchdotio.svg");
 }
 
-.icon-dotnet {
-  mask-image: url("/assets/icons/dotnet.svg");
+.icon-love {
+  flex-basis: 2.5rem;
+  width: 2.5rem;
+  height: 1rem;
+  mask-image: url("/assets/icons/love-logo-0.10.png");
 }
 
-.icon-love {
-  mask-image: url("/assets/icons/love-logo-0.10.png");
+.icon-dotnet {
+  mask-image: url("/assets/icons/dotnet.svg");
 }
 
 .project-store-link {
