@@ -47,6 +47,8 @@ local metadata_icons = {
 	["windows 11"] = "windows11",
 	["linux"] = "linux",
 	["itch.io"] = "itchdotio",
+	["dotnet"] = "dotnet",
+	["löve2d"] = "love",
 }
 
 local function metadata_icon(value)

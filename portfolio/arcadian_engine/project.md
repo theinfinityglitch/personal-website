@@ -1,0 +1,7 @@
+---
+Title: Arcadian Engine
+Description: A C# ECS game engine built on top of Raylib
+Tags: Software; Library; Solo; C#; Game Engine;
+Tools: C#; Dotnet;
+Platforms: Windows; Linux;
+---
