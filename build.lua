@@ -50,6 +50,30 @@ local function render_project_card(slug, data)
 	})
 end
 
+local function render_project_body(blocks)
+	local html = {}
+	for _, block in ipairs(blocks or {}) do
+		if block.type == "paragraph" then
+			local parts = {}
+			for _, part in ipairs(block.parts or {}) do
+				if part.type == "emphasis" then
+					parts[#parts + 1] = "<em>" .. escape_html(part.text) .. "</em>"
+				else
+					parts[#parts + 1] = escape_html(part.text)
+				end
+			end
+			html[#html + 1] = "<p>" .. table.concat(parts) .. "</p>"
+		elseif block.type == "image" then
+			html[#html + 1] = '<figure class="project-body-image"><img src="'
+				.. escape_html(block.src)
+				.. '" alt="'
+				.. escape_html(block.alt)
+				.. '" loading="lazy" /></figure>'
+		end
+	end
+	return table.concat(html, "\n")
+end
+
 local function render_project_cards()
 	local cards = {}
 	local _, files = fs_helpers.scan_dir("portfolio")
@@ -87,6 +111,7 @@ local function render_project_page(slug, data)
 		project_description = escape_html(data.Description or ""),
 		project_cover = cover,
 		project_tags = tags,
+		project_body = render_project_body(data.Body),
 	})
 	return content, title
 end
