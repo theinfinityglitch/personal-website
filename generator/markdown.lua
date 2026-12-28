@@ -56,8 +56,15 @@ local function parse_inline(text)
 	return parts
 end
 
+local function youtube_id(url)
+	return url:match("youtu%.be/([%w_-]+)")
+		or url:match("youtube%.com/embed/([%w_-]+)")
+		or url:match("youtube%.com/watch%?v=([%w_-]+)")
+		or url:match("youtube%.com/watch%?[^%s]-&v=([%w_-]+)")
+end
+
 -- Parse the small block subset used in project descriptions: paragraphs and
--- standalone Markdown images. Inline emphasis is kept as structured parts.
+-- standalone Markdown images and YouTube URLs. Inline formatting is structured.
 function markdown.parse_body(body)
 	local blocks = {}
 	local paragraph_lines = {}
@@ -74,8 +81,20 @@ function markdown.parse_body(body)
 	end
 
 	for line in (body .. "\n"):gmatch("(.-)\r?\n") do
+		local trimmed_line = trim(line)
+		local video_caption, explicit_video_url = trimmed_line:match("^@%[(.-)%]%((.-)%)$")
+		local video_url = explicit_video_url or trimmed_line
+		local video_id = youtube_id(video_url)
 		local image_alt, image_src = line:match("^%s*!%[(.-)%]%((.-)%)%s*$")
-		if image_alt then
+		if video_id then
+			flush_paragraph()
+			blocks[#blocks + 1] = {
+				type = "youtube",
+				id = video_id,
+				url = video_url,
+				caption = video_caption or "",
+			}
+		elseif image_alt then
 			flush_paragraph()
 			blocks[#blocks + 1] = {
 				type = "image",

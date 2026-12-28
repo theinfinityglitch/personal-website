@@ -133,7 +133,7 @@ local function render_project_card(slug, data)
 	})
 end
 
-local function render_project_body(blocks, slug)
+local function render_project_body(blocks, slug, title)
 	local html = {}
 	for _, block in ipairs(blocks or {}) do
 		if block.type == "paragraph" then
@@ -162,6 +162,21 @@ local function render_project_body(blocks, slug)
 				.. '" loading="lazy" />'
 				.. (block.alt ~= "" and "<figcaption>" .. escape_html(block.alt) .. "</figcaption>" or "")
 				.. "</figure>"
+		elseif block.type == "youtube" then
+			local video_url = escape_html(block.url)
+			html[#html + 1] = '<figure class="project-body-video"><div class="project-video-frame"><iframe'
+				.. ' src="https://www.youtube-nocookie.com/embed/'
+				.. escape_html(block.id)
+				.. '" title="'
+				.. escape_html(title)
+				.. ' video on YouTube" loading="lazy"'
+				.. ' referrerpolicy="strict-origin-when-cross-origin"'
+				.. ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+				.. " allowfullscreen></iframe></div><figcaption>"
+				.. (block.caption ~= "" and escape_html(block.caption) .. " - " or "")
+				.. '<a href="'
+				.. video_url
+				.. '">Watch on YouTube</a></figcaption></figure>'
 		end
 	end
 	return table.concat(html, "\n")
@@ -245,7 +260,7 @@ local function render_project_page(slug, data)
 		project_cover = cover,
 		project_metadata = render_project_metadata(data),
 		project_gallery = render_project_gallery(slug, title),
-		project_body = render_project_body(data.Body, slug),
+		project_body = render_project_body(data.Body, slug, title),
 	})
 	return content, title
 end

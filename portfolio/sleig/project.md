@@ -16,4 +16,4 @@ The idea behind it was pretty simple, if you can use code to make games, why not
 
 I was inspired by a experiment video that I've watched some time before the jam.
 
-https://www.youtube.com/watch?v=0TneXUShBW8
+@[The experiment video mentioned](https://www.youtube.com/watch?v=0TneXUShBW8)
