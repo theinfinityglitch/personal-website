@@ -21,3 +21,9 @@ The team was named "Team Fihs", and we were 5 members across the world. Between 
 By the time that I joined the jam, I was without a laptop, so I joined the jam using a Android smartphone.
 
 ![Me back in January 2025 testing the game from my phone](assets/screenshots/working_on_phone.gif)
+
+We finished the jam in 96th. That was mostly due to our bad game design decision of mixing chill music with roguelike mechanics.
+
+![A game review that explains it pretty well](assets/screenshots/game_review.png)
+
+While we didn't make it to a better position, we learned a lot about good and bad game design decisions, without saying about how much we learned about team work and me especially about how to work with more programmers.
