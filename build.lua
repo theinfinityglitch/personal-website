@@ -58,7 +58,7 @@ local function render_project_cards()
 		if path:match("%.md$") then
 			local source = fs_helpers.read_file(path)
 			local slug = path:match("([^/]+)%.md$")
-			local values = markdown.parse_front_matter(source)
+			local values = markdown.parse_document(source)
 
 			cards[#cards + 1] = render_project_card(slug, values)
 		end
@@ -154,7 +154,7 @@ for _, path in ipairs(project_files) do
 	if path:match("%.md$") then
 		local source = fs_helpers.read_file(path)
 		local slug = path:match("([^/]+)%.md$")
-		local data = markdown.parse_front_matter(source)
+		local data = markdown.parse_document(source)
 		local content, title = render_project_page(slug, data)
 		local html = render(layout, {
 			title = title,
