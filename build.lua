@@ -130,7 +130,9 @@ local function render_project_body(blocks, slug)
 				.. escape_html(project_asset_url(slug, block.src))
 				.. '" alt="'
 				.. escape_html(block.alt)
-				.. '" loading="lazy" /></figure>'
+				.. '" loading="lazy" />'
+				.. (block.alt ~= "" and "<figcaption>" .. escape_html(block.alt) .. "</figcaption>" or "")
+				.. "</figure>"
 		end
 	end
 	return table.concat(html, "\n")
