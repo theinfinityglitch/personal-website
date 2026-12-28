@@ -42,6 +42,7 @@ local function render_project_card(slug, data)
 	end
 
 	return render(project_card_template, {
+		url = "/portfolio/" .. slug,
 		cover = cover,
 		title = escape_html(title),
 		description = escape_html(data.Description or ""),
@@ -52,6 +53,7 @@ end
 local function render_project_cards()
 	local cards = {}
 	local _, files = fs_helpers.scan_dir("portfolio")
+	table.sort(files)
 	for _, path in ipairs(files) do
 		if path:match("%.md$") then
 			local source = fs_helpers.read_file(path)
@@ -62,6 +64,31 @@ local function render_project_cards()
 		end
 	end
 	return table.concat(cards, "\n")
+end
+
+local function render_project_page(slug, data)
+	local title = data.Title or slug
+	local cover = ""
+	if data.Cover and data.Cover ~= "" then
+		cover = '<img class="project-page-cover" src="' .. escape_html(data.Cover) .. '" alt="" />'
+	end
+
+	local tags = ""
+	if data.Tags and #data.Tags > 0 then
+		local tag_items = {}
+		for _, tag in ipairs(data.Tags) do
+			tag_items[#tag_items + 1] = "<li>" .. escape_html(tag) .. "</li>"
+		end
+		tags = '<ul class="project-tags" aria-label="Project categories">' .. table.concat(tag_items) .. "</ul>"
+	end
+
+	local content = render(fs_helpers.read_file("src/pages/project.html"), {
+		project_title = escape_html(title),
+		project_description = escape_html(data.Description or ""),
+		project_cover = cover,
+		project_tags = tags,
+	})
+	return content, title
 end
 
 local layout = fs_helpers.read_file("src/templates/layout.html")
@@ -119,6 +146,29 @@ for _, page in ipairs(pages) do
 	end
 	fs_helpers.write_file(output_path, html)
 	print("Built " .. output_path)
+end
+
+local _, project_files = fs_helpers.scan_dir("portfolio")
+table.sort(project_files)
+for _, path in ipairs(project_files) do
+	if path:match("%.md$") then
+		local source = fs_helpers.read_file(path)
+		local slug = path:match("([^/]+)%.md$")
+		local data = markdown.parse_front_matter(source)
+		local content, title = render_project_page(slug, data)
+		local html = render(layout, {
+			title = title,
+			description = data.Description or title,
+			page_css = '<link rel="stylesheet" href="/assets/portfolio/style.css" />',
+			header = header,
+			content = content,
+			footer = footer,
+		})
+		local output_path = "dist/portfolio/" .. slug .. "/index.html"
+		fs_helpers.make_directory("dist/portfolio/" .. slug)
+		fs_helpers.write_file(output_path, html)
+		print("Built " .. output_path)
+	end
 end
 
 fs_helpers.copy_directory("src/assets", "dist/assets")
