@@ -24,9 +24,9 @@ jobs:
           luaVersion: "5.4"
       - name: Build site
         run: lua build.lua
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=personal-website
+          command: deploy --commit-dirty=true
