@@ -12,7 +12,7 @@ Tower Keeper was my last game jam project on 2026. And was probably the worst so
 
 On this jam, the Team Fihs was back together to make a game again, this jam was longer than the first, around 2 weeks of jam. Sadly it went right after a series of exams that I had, so I went on the jam with less energy. The first week of jam was mostly planning, game design, some art research and small systems being done.
 
-Half o the jam was we fighting with big textures. We wanted the game to be exported to the web, but most of the web browsers limit textures to 4096x4096, and we had textures with 6400x3600, which when also gets loaded into the memory, makes big use of the VRAM (without counting our uncompressed textures like normals).
+Half of the jam was we fighting with big textures. We wanted the game to be exported to the web, but most of the web browsers limit textures to 4096x4096, and we had textures with 6400x3600, which when also gets loaded into the memory, makes big use of the VRAM (without counting our uncompressed textures like normals).
 
 ![Example of one of the big textures on the repository](assets/screenshots/textures.png)
 
