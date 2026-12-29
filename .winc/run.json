@@ -1,0 +1,23 @@
+{
+  // Debug entries require name and type. Remove the slashes to use this example.
+  // "debug": [
+  //   {
+  //     "name": "main",
+  //     "type": "lldb",
+  //     "build": "clang -g main.c -o main.out",
+  //     "program": "main.out",
+  //     "args": [],
+  //     "cwd": "."
+  //   }
+  // ],
+  // Each entry requires name and command; args, cwd, and env are optional.
+  "configurations": [
+    {
+      "name": "Build",
+      "command": "lua",
+      "args": ["build.lua"],
+      "cwd": ".",
+      "env": {}
+    }
+  ]
+}
