@@ -192,6 +192,10 @@
   mask-image: url("/assets/icons/dotnet.svg");
 }
 
+.icon-zig {
+  mask-image: url("/assets/icons/zig.svg");
+}
+
 .project-store-link {
   color: var(--main-accent);
   text-decoration: none;

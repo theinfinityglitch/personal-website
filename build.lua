@@ -49,6 +49,7 @@ local metadata_icons = {
 	["itch.io"] = "itchdotio",
 	["dotnet"] = "dotnet",
 	["löve2d"] = "love",
+	["zig"] = "zig",
 }
 
 local function metadata_icon(value)
