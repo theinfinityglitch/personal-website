@@ -1,6 +1,7 @@
 ---
 Cover: assets/cover.png
 Title: Fihs
+Status: Finished
 Description: Game about fishing made for the Brainless Mini-Game-Jam
 Tags: Game; Game Jam; Team; Godot;
 Tools: Godot Engine;

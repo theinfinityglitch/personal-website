@@ -124,12 +124,17 @@ local function render_project_card(slug, data)
 		end
 		tags = '<ul class="project-tags" aria-label="Project categories">' .. table.concat(tag_items) .. "</ul>"
 	end
+	local status = ""
+	if data.Status and data.Status ~= "" then
+		status = '<span class="project-status project-card-status">' .. escape_html(data.Status) .. "</span>"
+	end
 
 	return render(project_card_template, {
 		url = "/portfolio/" .. slug .. "/",
 		cover = cover,
 		title = escape_html(title),
 		description = escape_html(data.Description or ""),
+		status = status,
 		tags = tags,
 	})
 end
@@ -254,11 +259,16 @@ local function render_project_page(slug, data)
 			.. escape_html(title)
 			.. ' cover image" />'
 	end
+	local status = ""
+	if data.Status and data.Status ~= "" then
+		status = '<p class="project-status project-info-status"><span class="project-status-label">Status</span><span class="project-status-value">' .. escape_html(data.Status) .. "</span></p>"
+	end
 
 	local content = render(fs_helpers.read_file("src/pages/project.html"), {
 		project_title = escape_html(title),
 		project_description = escape_html(data.Description or ""),
 		project_cover = cover,
+		project_status = status,
 		project_metadata = render_project_metadata(data),
 		project_gallery = render_project_gallery(slug, title),
 		project_body = render_project_body(data.Body, slug, title),

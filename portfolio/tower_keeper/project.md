@@ -1,6 +1,7 @@
 ---
 Cover: assets/cover.png
 Title: Tower Keeper
+Status: Finished
 Description: Tower defense roguelike made for the Brainless Game Jam
 Tags: Game; Game Jam; Team; Godot;
 Tools: Godot Engine;
