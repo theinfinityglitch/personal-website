@@ -56,6 +56,7 @@ local metadata_icons = {
 	["html 5"] = "html",
 	["javascript"] = "javascript",
 	["css"] = "css",
+	["c#"] = "csharp",
 }
 
 local function metadata_icon(value)

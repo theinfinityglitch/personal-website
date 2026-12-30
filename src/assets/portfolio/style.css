@@ -237,6 +237,10 @@
   mask-image: url("/assets/icons/dotnet.svg");
 }
 
+.icon-csharp {
+  mask-image: url("/assets/icons/csharp.svg");
+}
+
 .icon-zig {
   mask-image: url("/assets/icons/zig.svg");
 }
