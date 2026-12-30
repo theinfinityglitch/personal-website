@@ -52,6 +52,10 @@ local metadata_icons = {
 	["dotnet"] = "dotnet",
 	["löve2d"] = "love",
 	["zig"] = "zig",
+	["lua"] = "lua",
+	["html 5"] = "html",
+	["javascript"] = "javascript",
+	["css"] = "css",
 }
 
 local function metadata_icon(value)
@@ -266,7 +270,9 @@ local function render_project_page(slug, data)
 	end
 	local status = ""
 	if data.Status and data.Status ~= "" then
-		status = '<p class="project-status project-info-status"><span class="project-status-label">Status</span><span class="project-status-value">' .. escape_html(data.Status) .. "</span></p>"
+		status = '<p class="project-status project-info-status"><span class="project-status-label">Status</span><span class="project-status-value">'
+			.. escape_html(data.Status)
+			.. "</span></p>"
 	end
 
 	local content = render(fs_helpers.read_file("src/pages/project.html"), {
