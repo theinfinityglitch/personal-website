@@ -3,9 +3,12 @@
 local fs_helpers = require("generator.fs_helpers")
 local markdown = require("generator.markdown")
 local html_helpers = require("generator.html")
+local open_graph = require("generator.open_graph")
 local project_renderer = require("generator.project_renderer")
 local render = html_helpers.render
 local html_tag = html_helpers.tag
+
+local site_url = "https://theinfinityglitch.dev"
 
 local layout = fs_helpers.read_file("src/templates/layout.html")
 local header = fs_helpers.read_file("src/components/header.html")
@@ -47,9 +50,14 @@ for _, page in ipairs(pages) do
 	if page.path == "portfolio/index.html" then
 		content = render(content, { projects = project_renderer.render_cards() })
 	end
+	local page_path = page.path == "index.html" and "/" or "/" .. page.path:gsub("index%.html$", "")
+	local social_title = page.title == "Home" and "The Infinity Glitch" or page.title .. " - The Infinity Glitch"
+	local image_title = page.title == "Home" and "The Infinity Glitch" or page.title
+	local social_image = open_graph.generate("page-" .. page.path:gsub("[^%w%-]", "-"), image_title, page.description)
 	local page_html = render(layout, {
 		title = page.title,
 		description = page.description,
+		open_graph = open_graph.meta_tags(site_url .. page_path, social_title, page.description, site_url .. social_image),
 		page_css = page.css and html_tag("link", { rel = "stylesheet", href = page.css }) or "",
 		header = header,
 		content = content,
@@ -72,9 +80,14 @@ for _, path in ipairs(project_files) do
 		local source = fs_helpers.read_file(path)
 		local data = markdown.parse_document(source)
 		local content, title = project_renderer.render_page(slug, data)
+		local page_path = "/portfolio/" .. slug .. "/"
+		local social_title = title .. " - The Infinity Glitch"
+		local social_description = data.Description or title
+		local social_image = open_graph.generate("project-" .. slug, title, social_description)
 		local project_page_html = render(layout, {
 			title = title,
-			description = data.Description or title,
+			description = social_description,
+			open_graph = open_graph.meta_tags(site_url .. page_path, social_title, social_description, site_url .. social_image),
 			page_css = html_tag("link", { rel = "stylesheet", href = "/assets/portfolio/style.css" }),
 			header = header,
 			content = content,
