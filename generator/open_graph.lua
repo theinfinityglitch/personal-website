@@ -92,10 +92,16 @@ function open_graph.generate(slug, title, description)
 	}, "\n")
 	fs_helpers.write_file(svg_path, svg)
 
-	local command = "magick -background '#05070a' " .. shell_quote(svg_path) .. " -strip -quality 88 " .. shell_quote(image_path)
+	local converter = "magick"
+	local magick_available = os.execute("command -v magick >/dev/null 2>&1")
+	if magick_available ~= true and magick_available ~= 0 then
+		converter = "convert"
+	end
+	local command = converter .. " -background '#05070a' " .. shell_quote(svg_path) .. " -strip -quality 88 "
+		.. shell_quote(image_path)
 	local success, _, exit_code = os.execute(command)
 	if success ~= true and success ~= 0 then
-		error("Could not generate Open Graph image " .. image_path .. " (magick exit " .. tostring(exit_code) .. ")")
+		error("Could not generate Open Graph image " .. image_path .. " (" .. converter .. " exit " .. tostring(exit_code) .. ")")
 	end
 
 	return "/assets/open-graph/" .. slug .. ".jpg"
