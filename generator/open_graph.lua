@@ -3,15 +3,6 @@ local html = require("generator.html")
 
 local open_graph = {}
 
-local function escape_xml(value)
-	return tostring(value or "")
-		:gsub("&", "&amp;")
-		:gsub("<", "&lt;")
-		:gsub(">", "&gt;")
-		:gsub('"', "&quot;")
-		:gsub("'", "&apos;")
-end
-
 local function wrap_words(value, max_length, max_lines)
 	local lines = {}
 	local line = ""
@@ -37,74 +28,100 @@ local function wrap_words(value, max_length, max_lines)
 	return lines
 end
 
-local function svg_text_lines(lines, x, start_y, line_height, class_name)
-	local elements = {}
-	for index, line in ipairs(lines) do
-		elements[#elements + 1] = '<text class="' .. class_name .. '" x="' .. x .. '" y="'
-			.. (start_y + (index - 1) * line_height) .. '">' .. escape_xml(line) .. "</text>"
-	end
-	return table.concat(elements, "\n")
-end
-
 local function shell_quote(value)
 	return "'" .. tostring(value):gsub("'", "'\\''") .. "'"
+end
+
+local converter = "magick"
+local magick_available = os.execute("command -v magick >/dev/null 2>&1")
+if magick_available ~= true and magick_available ~= 0 then
+	converter = "convert"
+end
+
+local function add_text(args, text, x, y, size, color, weight, kerning)
+	args[#args + 1] = "-font"
+	local font_file = weight >= 700 and "Inter-Bold.ttf" or weight >= 600 and "Inter-SemiBold.ttf" or "Inter-Regular.ttf"
+	args[#args + 1] = shell_quote("src/assets/fonts/Inter-4.1/extras/ttf/" .. font_file)
+	args[#args + 1] = "-weight"
+	args[#args + 1] = tostring(weight)
+	args[#args + 1] = "-fill"
+	args[#args + 1] = shell_quote(color)
+	args[#args + 1] = "-pointsize"
+	args[#args + 1] = tostring(size)
+	args[#args + 1] = "-kerning"
+	args[#args + 1] = tostring(kerning)
+	args[#args + 1] = "-annotate"
+	args[#args + 1] = "+" .. x .. "+" .. y
+	args[#args + 1] = shell_quote(text)
+end
+
+local function image_slug(slug, title, description)
+	local content = "open-graph-layout-2\0" .. slug .. "\0" .. title .. "\0" .. description
+	local hash = 5381
+	for index = 1, #content do
+		hash = (hash * 33 + content:byte(index)) % 2147483647
+	end
+	return slug .. "-" .. string.format("%08x", hash)
 end
 
 function open_graph.generate(slug, title, description)
 	local output_directory = "dist/assets/open-graph"
 	fs_helpers.make_directory(output_directory)
-	local svg_path = output_directory .. "/" .. slug .. ".svg"
-	local image_path = output_directory .. "/" .. slug .. ".jpg"
+	local output_name = image_slug(slug, title, description)
+	local image_path = output_directory .. "/" .. output_name .. ".jpg"
 	local title_lines = wrap_words(title, 26, 2)
 	local description_lines = wrap_words(description, 68, 3)
 	local title_y = #title_lines > 1 and 274 or 320
 	local description_y = title_y + (#title_lines - 1) * 78 + 82
-	local svg = table.concat({
-		'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">',
-		"  <defs>",
-		'    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">',
-		'      <stop offset="0" stop-color="#0b1119"/>',
-		'      <stop offset="1" stop-color="#05070a"/>',
-		"    </linearGradient>",
-		'    <radialGradient id="glow">',
-		'      <stop offset="0" stop-color="#00a5ff" stop-opacity=".24"/>',
-		'      <stop offset="1" stop-color="#00a5ff" stop-opacity="0"/>',
-		"    </radialGradient>",
-		"  </defs>",
-		'  <rect width="1200" height="630" fill="url(#background)"/>',
-		'  <ellipse cx="1080" cy="40" rx="470" ry="420" fill="url(#glow)"/>',
-		'  <path d="M0 530H1200M910 0V630" stroke="#19232e" stroke-width="1"/>',
-		'  <rect x="72" y="66" width="5" height="34" rx="2.5" fill="#00a5ff"/>',
-		'  <text x="96" y="91" class="brand">THE INFINITY GLITCH</text>',
-		'  <rect x="72" y="564" width="1056" height="1" fill="#19232e"/>',
-		'  <text x="72" y="601" class="domain">THEINFINITYGLITCH.DEV</text>',
-		'  <text x="1128" y="601" class="domain" text-anchor="end">CREATING GAMES &amp; SOFTWARE</text>',
-		'  <style>',
-		'    text { font-family: "Inter Variable", Inter, sans-serif; }',
-		'    .brand { fill: #59b9f5; font-size: 18px; font-weight: 650; letter-spacing: 4px; }',
-		'    .title { fill: #e8edf3; font-size: 68px; font-weight: 720; letter-spacing: -2px; }',
-		'    .description { fill: #a6b2bf; font-size: 25px; font-weight: 400; }',
-		'    .domain { fill: #758393; font-size: 14px; font-weight: 600; letter-spacing: 2px; }',
-		"  </style>",
-		svg_text_lines(title_lines, 72, title_y, 78, "title"),
-		svg_text_lines(description_lines, 76, description_y, 39, "description"),
-		"</svg>",
-	}, "\n")
-	fs_helpers.write_file(svg_path, svg)
-
-	local converter = "magick"
-	local magick_available = os.execute("command -v magick >/dev/null 2>&1")
-	if magick_available ~= true and magick_available ~= 0 then
-		converter = "convert"
+	local args = {
+		converter,
+		"-size",
+		"1200x630",
+		shell_quote("xc:#05070a"),
+		"-fill",
+		shell_quote("#08121b"),
+		"-draw",
+		shell_quote("polygon 910,0 1200,0 1200,530 910,530"),
+		"-stroke",
+		shell_quote("#19232e"),
+		"-strokewidth",
+		"1",
+		"-draw",
+		shell_quote("line 0,530 1200,530"),
+		"-draw",
+		shell_quote("line 910,0 910,630"),
+		"-stroke",
+		"none",
+		"-fill",
+		shell_quote("#00a5ff"),
+		"-draw",
+		shell_quote("roundrectangle 72,66 77,100 2,2"),
+	}
+	add_text(args, "THE INFINITY GLITCH", 96, 91, 18, "#59b9f5", 600, 1)
+	for index, line in ipairs(title_lines) do
+		add_text(args, line, 72, title_y + (index - 1) * 78, 68, "#e8edf3", 700, -2)
 	end
-	local command = converter .. " -background '#05070a' " .. shell_quote(svg_path) .. " -strip -quality 88 "
-		.. shell_quote(image_path)
+	for index, line in ipairs(description_lines) do
+		add_text(args, line, 76, description_y + (index - 1) * 39, 25, "#a6b2bf", 400, 0)
+	end
+	args[#args + 1] = "-stroke"
+	args[#args + 1] = "none"
+	args[#args + 1] = "-fill"
+	args[#args + 1] = shell_quote("#19232e")
+	args[#args + 1] = "-draw"
+	args[#args + 1] = shell_quote("rectangle 72,564 1128,565")
+	add_text(args, "THEINFINITYGLITCH.DEV", 72, 601, 14, "#758393", 600, 1)
+	add_text(args, "CREATING GAMES & SOFTWARE", 850, 601, 14, "#758393", 600, 1)
+	args[#args + 1] = "-quality"
+	args[#args + 1] = "88"
+	args[#args + 1] = shell_quote(image_path)
+	local command = table.concat(args, " ")
 	local success, _, exit_code = os.execute(command)
 	if success ~= true and success ~= 0 then
 		error("Could not generate Open Graph image " .. image_path .. " (" .. converter .. " exit " .. tostring(exit_code) .. ")")
 	end
 
-	return "/assets/open-graph/" .. slug .. ".jpg"
+	return "/assets/open-graph/" .. output_name .. ".jpg"
 end
 
 function open_graph.meta_tags(url, title, description, image)
