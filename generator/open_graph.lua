@@ -39,11 +39,11 @@ if magick_available ~= true and magick_available ~= 0 then
 end
 
 local function add_text(args, text, x, y, size, color, weight, kerning)
+	local font_file = weight >= 700 and "Inter-Bold.ttf"
+		or weight >= 600 and "Inter-SemiBold.ttf"
+		or "Inter-Regular.ttf"
 	args[#args + 1] = "-font"
-	local font_file = weight >= 700 and "Inter-Bold.ttf" or weight >= 600 and "Inter-SemiBold.ttf" or "Inter-Regular.ttf"
 	args[#args + 1] = shell_quote("src/assets/fonts/Inter-4.1/extras/ttf/" .. font_file)
-	args[#args + 1] = "-weight"
-	args[#args + 1] = tostring(weight)
 	args[#args + 1] = "-fill"
 	args[#args + 1] = shell_quote(color)
 	args[#args + 1] = "-pointsize"
@@ -55,8 +55,22 @@ local function add_text(args, text, x, y, size, color, weight, kerning)
 	args[#args + 1] = shell_quote(text)
 end
 
-local function image_slug(slug, title, description)
-	local content = "open-graph-layout-2\0" .. slug .. "\0" .. title .. "\0" .. description
+local function image_slug(slug, title, description, image_path)
+	local content = "open-graph-layout-4\0"
+		.. slug
+		.. "\0"
+		.. title
+		.. "\0"
+		.. description
+		.. "\0"
+		.. (image_path or "")
+	if image_path then
+		local image_file = io.open(image_path, "rb")
+		if image_file then
+			content = content .. image_file:read("*a")
+			image_file:close()
+		end
+	end
 	local hash = 5381
 	for index = 1, #content do
 		hash = (hash * 33 + content:byte(index)) % 2147483647
@@ -64,64 +78,109 @@ local function image_slug(slug, title, description)
 	return slug .. "-" .. string.format("%08x", hash)
 end
 
-function open_graph.generate(slug, title, description)
+function open_graph.reset()
 	local output_directory = "dist/assets/open-graph"
-	fs_helpers.make_directory(output_directory)
-	local output_name = image_slug(slug, title, description)
-	local image_path = output_directory .. "/" .. output_name .. ".jpg"
-	local title_lines = wrap_words(title, 26, 2)
-	local description_lines = wrap_words(description, 68, 3)
-	local title_y = #title_lines > 1 and 274 or 320
-	local description_y = title_y + (#title_lines - 1) * 78 + 82
-	local args = {
-		converter,
-		"-size",
-		"1200x630",
-		shell_quote("xc:#05070a"),
-		"-fill",
-		shell_quote("#08121b"),
-		"-draw",
-		shell_quote("polygon 910,0 1200,0 1200,530 910,530"),
-		"-stroke",
-		shell_quote("#19232e"),
-		"-strokewidth",
-		"1",
-		"-draw",
-		shell_quote("line 0,530 1200,530"),
-		"-draw",
-		shell_quote("line 910,0 910,630"),
-		"-stroke",
-		"none",
-		"-fill",
-		shell_quote("#00a5ff"),
-		"-draw",
-		shell_quote("roundrectangle 72,66 77,100 2,2"),
-	}
-	add_text(args, "THE INFINITY GLITCH", 96, 91, 18, "#59b9f5", 600, 1)
-	for index, line in ipairs(title_lines) do
-		add_text(args, line, 72, title_y + (index - 1) * 78, 68, "#e8edf3", 700, -2)
+	if not fs_helpers.directory_exists(output_directory) then
+		return
 	end
-	for index, line in ipairs(description_lines) do
-		add_text(args, line, 76, description_y + (index - 1) * 39, 25, "#a6b2bf", 400, 0)
+	local _, files = fs_helpers.scan_dir(output_directory)
+	for _, path in ipairs(files) do
+		if path:match("%.jpg$") or path:match("%.svg$") then
+			os.remove(path)
+		end
 	end
-	args[#args + 1] = "-stroke"
-	args[#args + 1] = "none"
-	args[#args + 1] = "-fill"
-	args[#args + 1] = shell_quote("#19232e")
-	args[#args + 1] = "-draw"
-	args[#args + 1] = shell_quote("rectangle 72,564 1128,565")
-	add_text(args, "THEINFINITYGLITCH.DEV", 72, 601, 14, "#758393", 600, 1)
-	add_text(args, "CREATING GAMES & SOFTWARE", 850, 601, 14, "#758393", 600, 1)
-	args[#args + 1] = "-quality"
-	args[#args + 1] = "88"
-	args[#args + 1] = shell_quote(image_path)
-	local command = table.concat(args, " ")
-	local success, _, exit_code = os.execute(command)
-	if success ~= true and success ~= 0 then
-		error("Could not generate Open Graph image " .. image_path .. " (" .. converter .. " exit " .. tostring(exit_code) .. ")")
+	open_graph.background_ready = false
+end
+
+local function ensure_background()
+	if open_graph.background_ready then
+		return
 	end
 
+	local output_directory = "dist/assets/open-graph"
+	fs_helpers.make_directory(output_directory)
+	local background_path = output_directory .. "/background.jpg"
+	local command = converter
+		.. " -background '#05070a' "
+		.. shell_quote("generator/open_graph_background.svg")
+		.. " -resize 1200x630! -quality 90 "
+		.. shell_quote(background_path)
+	local success, _, exit_code = os.execute(command)
+	if success ~= true and success ~= 0 then
+		error("Could not render Open Graph background (" .. converter .. " exit " .. tostring(exit_code) .. ")")
+	end
+	open_graph.background_ready = true
+end
+
+local function add_picture(args, image_path, image_variant)
+	local width, height, x, y = 300, 300, 815, 161
+	if image_variant == "cover" then
+		width, height, x, y = 310, 246, 810, 188
+	end
+	args[#args + 1] = "\\("
+	args[#args + 1] = shell_quote(image_path)
+	args[#args + 1] = "-resize"
+	args[#args + 1] = width .. "x" .. height .. "^"
+	args[#args + 1] = "-gravity"
+	args[#args + 1] = "center"
+	args[#args + 1] = "-extent"
+	args[#args + 1] = width .. "x" .. height
+	args[#args + 1] = "\\)"
+	args[#args + 1] = "-gravity"
+	args[#args + 1] = "northwest"
+	args[#args + 1] = "-geometry"
+	args[#args + 1] = "+" .. x .. "+" .. y
+	args[#args + 1] = "-compose"
+	args[#args + 1] = "Over"
+	args[#args + 1] = "-composite"
+end
+
+function open_graph.generate(slug, title, description, image_path, image_variant)
+	ensure_background()
+	local output_directory = "dist/assets/open-graph"
+	local output_name = image_slug(slug, title, description, image_path)
+	local output_path = output_directory .. "/" .. output_name .. ".jpg"
+	local has_image = image_path ~= nil
+	local title_lines = wrap_words(title, has_image and 18 or 26, 2)
+	local description_lines = wrap_words(description, has_image and 44 or 68, 3)
+	local title_y = #title_lines > 1 and 260 or 304
+	local description_y = title_y + (#title_lines - 1) * 70 + 78
+	local args = { converter, shell_quote(output_directory .. "/background.jpg") }
+	if has_image then
+		add_picture(args, image_path, image_variant)
+	end
+	args[#args + 1] = "-gravity"
+	args[#args + 1] = "northwest"
+
+	add_text(args, "THE INFINITY GLITCH", 96, 77, 18, "#59b9f5", 600, 1)
+	for index, line in ipairs(title_lines) do
+		add_text(args, line, 72, title_y + (index - 1) * 70, 64, "#e8edf3", 700, -2)
+	end
+	for index, line in ipairs(description_lines) do
+		add_text(args, line, 76, description_y + (index - 1) * 38, 23, "#a6b2bf", 400, 0)
+	end
+	add_text(args, "CREATING GAMES & SOFTWARE", 72, 591, 14, "#758393", 600, 1)
+	args[#args + 1] = "-quality"
+	args[#args + 1] = "88"
+	args[#args + 1] = shell_quote(output_path)
+
+	local success, _, exit_code = os.execute(table.concat(args, " "))
+	if success ~= true and success ~= 0 then
+		error(
+			"Could not generate Open Graph image "
+				.. output_path
+				.. " ("
+				.. converter
+				.. " exit "
+				.. tostring(exit_code)
+				.. ")"
+		)
+	end
 	return "/assets/open-graph/" .. output_name .. ".jpg"
+end
+
+function open_graph.cleanup()
+	os.remove("dist/assets/open-graph/background.jpg")
 end
 
 function open_graph.meta_tags(url, title, description, image)

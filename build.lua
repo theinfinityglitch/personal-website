@@ -9,6 +9,7 @@ local render = html_helpers.render
 local html_tag = html_helpers.tag
 
 local site_url = "https://theinfinityglitch.dev"
+open_graph.reset()
 
 local layout = fs_helpers.read_file("src/templates/layout.html")
 local header = fs_helpers.read_file("src/components/header.html")
@@ -52,8 +53,16 @@ for _, page in ipairs(pages) do
 	end
 	local page_path = page.path == "index.html" and "/" or "/" .. page.path:gsub("index%.html$", "")
 	local social_title = page.title == "Home" and "The Infinity Glitch" or page.title .. " - The Infinity Glitch"
-	local image_title = page.title == "Home" and "The Infinity Glitch" or page.title
-	local social_image = open_graph.generate("page-" .. page.path:gsub("[^%w%-]", "-"), image_title, page.description)
+	local image_title = page.title == "Home" and "Antonio Alan" or page.title
+	local image_description = page.title == "Home" and "Just a 18yo creating games and software for fun." or page.description
+	local image_path = page.path == "index.html" and "src/assets/me.jpg" or nil
+	local social_image = open_graph.generate(
+		"page-" .. page.path:gsub("[^%w%-]", "-"),
+		image_title,
+		image_description,
+		image_path,
+		image_path and "portrait" or nil
+	)
 	local page_html = render(layout, {
 		title = page.title,
 		description = page.description,
@@ -83,7 +92,16 @@ for _, path in ipairs(project_files) do
 		local page_path = "/portfolio/" .. slug .. "/"
 		local social_title = title .. " - The Infinity Glitch"
 		local social_description = data.Description or title
-		local social_image = open_graph.generate("project-" .. slug, title, social_description)
+		local cover_path
+		if data.Cover and data.Cover ~= "" and not data.Cover:match("^/") and not data.Cover:match("^https?://") then
+			local candidate = "portfolio/" .. slug .. "/" .. data.Cover
+			local cover_file = io.open(candidate, "rb")
+			if cover_file then
+				cover_file:close()
+				cover_path = candidate
+			end
+		end
+		local social_image = open_graph.generate("project-" .. slug, title, social_description, cover_path, "cover")
 		local project_page_html = render(layout, {
 			title = title,
 			description = social_description,
@@ -100,6 +118,7 @@ for _, path in ipairs(project_files) do
 	end
 end
 
+open_graph.cleanup()
 fs_helpers.copy_directory("src/assets", "dist/assets")
 for _, path in ipairs(project_files) do
 	local slug = path:match("^portfolio/([^/]+)/project%.md$")
