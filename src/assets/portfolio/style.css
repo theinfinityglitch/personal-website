@@ -222,6 +222,10 @@
   mask-image: url("/assets/icons/itchdotio.svg");
 }
 
+.icon-github {
+  mask-image: url("/assets/icons/github.svg");
+}
+
 .icon-love {
   flex-basis: 2.5rem;
   width: 2.5rem;

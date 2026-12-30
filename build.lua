@@ -47,6 +47,8 @@ local metadata_icons = {
 	["windows 11"] = "windows11",
 	["linux"] = "linux",
 	["itch.io"] = "itchdotio",
+	["github.com"] = "github",
+	["github"] = "github",
 	["dotnet"] = "dotnet",
 	["löve2d"] = "love",
 	["zig"] = "zig",
@@ -67,11 +69,13 @@ local function render_metadata_section(label, items, kind)
 
 	local rows = {}
 	for _, item in ipairs(items) do
-		if kind == "stores" then
+		if kind == "stores" or kind == "source" then
 			local host = item:match("^https?://([^/]+)") or item
 			local store_name = host:gsub("^www%.", "")
 			if store_name:find("itch%.io") then
 				store_name = "Itch.io"
+			elseif store_name == "github.com" then
+				store_name = "GitHub"
 			end
 			local icon = metadata_icon(store_name)
 			rows[#rows + 1] = '<li class="project-store-item"><a class="project-store-link" href="'
@@ -103,6 +107,7 @@ local function render_project_metadata(data)
 		.. render_metadata_section("Tools", data.Tools, "tools")
 		.. render_metadata_section("Platforms", data.Platforms, "platforms")
 		.. render_metadata_section("Available at", data.Stores, "stores")
+		.. render_metadata_section("Source code", data.Source, "source")
 end
 
 local project_card_template = fs_helpers.read_file("src/components/project_card.html")

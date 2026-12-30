@@ -5,6 +5,7 @@ local list_fields = {
 	Tools = true,
 	Platforms = true,
 	Stores = true,
+	Source = true,
 }
 
 local function trim(value)
