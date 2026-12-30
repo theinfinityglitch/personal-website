@@ -23,6 +23,49 @@ local function escape_html(value)
 		:gsub("'", "&#39;")
 end
 
+local void_tags = {
+	area = true,
+	base = true,
+	br = true,
+	col = true,
+	embed = true,
+	hr = true,
+	img = true,
+	input = true,
+	link = true,
+	meta = true,
+	param = true,
+	source = true,
+	track = true,
+	wbr = true,
+}
+
+local function html_tag(name, attributes, content)
+	local keys = {}
+	for key in pairs(attributes or {}) do
+		keys[#keys + 1] = key
+	end
+	table.sort(keys)
+
+	local parts = { "<", name }
+	for _, key in ipairs(keys) do
+		local value = attributes[key]
+		if value == true then
+			parts[#parts + 1] = " " .. key
+		elseif value ~= false and value ~= nil then
+			parts[#parts + 1] = " " .. key .. '="' .. escape_html(value) .. '"'
+		end
+	end
+	if void_tags[name] then
+		parts[#parts + 1] = " />"
+	else
+		parts[#parts + 1] = ">"
+		parts[#parts + 1] = content or ""
+		parts[#parts + 1] = "</" .. name .. ">"
+	end
+	return table.concat(parts)
+end
+
 local function is_safe_link(href)
 	local lower_href = href:lower()
 	return lower_href:match("^https?://")
@@ -64,7 +107,7 @@ local function metadata_icon(value)
 	if not icon then
 		return ""
 	end
-	return '<span class="project-meta-icon icon-' .. icon .. '" aria-hidden="true"></span>'
+	return html_tag("span", { class = "project-meta-icon icon-" .. icon, ["aria-hidden"] = "true" })
 end
 
 local function render_metadata_section(label, items, kind)
@@ -83,28 +126,27 @@ local function render_metadata_section(label, items, kind)
 				store_name = "GitHub"
 			end
 			local icon = metadata_icon(store_name)
-			rows[#rows + 1] = '<li class="project-store-item"><a class="project-store-link" href="'
-				.. escape_html(item)
-				.. '">'
-				.. icon
-				.. escape_html(store_name)
-				.. "</a></li>"
+			rows[#rows + 1] = html_tag(
+				"li",
+				{ class = "project-store-item" },
+				html_tag("a", {
+					class = "project-store-link",
+					href = item,
+				}, icon .. escape_html(store_name))
+			)
 		else
 			local icon = kind == "tags" and "" or metadata_icon(item)
-			rows[#rows + 1] = "<li>" .. icon .. "<span>" .. escape_html(item) .. "</span></li>"
+			rows[#rows + 1] = html_tag("li", {}, icon .. html_tag("span", {}, escape_html(item)))
 		end
 	end
 
 	local list_class = kind == "tags" and "project-tags" or "project-meta-list"
-	return '<section class="project-meta-section"><h3>'
-		.. escape_html(label)
-		.. '</h3><ul class="'
-		.. list_class
-		.. '" aria-label="'
-		.. escape_html(label)
-		.. '">'
-		.. table.concat(rows)
-		.. "</ul></section>"
+	return html_tag(
+		"section",
+		{ class = "project-meta-section" },
+		html_tag("h3", {}, escape_html(label))
+			.. html_tag("ul", { class = list_class, ["aria-label"] = label }, table.concat(rows))
+	)
 end
 
 local function render_project_metadata(data)
@@ -121,22 +163,24 @@ local function render_project_card(slug, data)
 	local title = data.Title or slug
 	local cover = '<div class="project-card-placeholder" aria-hidden="true"><span>Project</span></div>'
 	if data.Cover and data.Cover ~= "" then
-		cover = '<img class="project-card-cover" src="'
-			.. escape_html(project_asset_url(slug, data.Cover))
-			.. '" alt="" loading="lazy" />'
+		cover = html_tag(
+			"img",
+			{ class = "project-card-cover", src = project_asset_url(slug, data.Cover), alt = "", loading = "lazy" }
+		)
 	end
 
 	local tags = ""
 	if data.Tags and #data.Tags > 0 then
 		local tag_items = {}
 		for _, tag in ipairs(data.Tags) do
-			tag_items[#tag_items + 1] = "<li><span>" .. escape_html(tag) .. "</span></li>"
+			tag_items[#tag_items + 1] = html_tag("li", {}, html_tag("span", {}, escape_html(tag)))
 		end
-		tags = '<ul class="project-tags" aria-label="Project categories">' .. table.concat(tag_items) .. "</ul>"
+		tags =
+			html_tag("ul", { class = "project-tags", ["aria-label"] = "Project categories" }, table.concat(tag_items))
 	end
 	local status = ""
 	if data.Status and data.Status ~= "" then
-		status = '<span class="project-status project-card-status">' .. escape_html(data.Status) .. "</span>"
+		status = html_tag("span", { class = "project-status project-card-status" }, escape_html(data.Status))
 	end
 
 	return render(project_card_template, {
@@ -156,43 +200,46 @@ local function render_project_body(blocks, slug, title)
 			local parts = {}
 			for _, part in ipairs(block.parts or {}) do
 				if part.type == "emphasis" then
-					parts[#parts + 1] = "<em>" .. escape_html(part.text) .. "</em>"
+					parts[#parts + 1] = html_tag("em", {}, escape_html(part.text))
 				elseif part.type == "strong" then
-					parts[#parts + 1] = "<strong>" .. escape_html(part.text) .. "</strong>"
+					parts[#parts + 1] = html_tag("strong", {}, escape_html(part.text))
 				elseif part.type == "link" and is_safe_link(part.href) then
-					parts[#parts + 1] = '<a href="'
-						.. escape_html(part.href)
-						.. '">'
-						.. escape_html(part.text)
-						.. "</a>"
+					parts[#parts + 1] = html_tag("a", { href = part.href }, escape_html(part.text))
 				else
 					parts[#parts + 1] = escape_html(part.text)
 				end
 			end
-			html[#html + 1] = "<p>" .. table.concat(parts) .. "</p>"
+			html[#html + 1] = html_tag("p", {}, table.concat(parts))
 		elseif block.type == "image" then
-			html[#html + 1] = '<figure class="project-body-image"><img src="'
-				.. escape_html(project_asset_url(slug, block.src))
-				.. '" alt="'
-				.. escape_html(block.alt)
-				.. '" loading="lazy" />'
-				.. (block.alt ~= "" and "<figcaption>" .. escape_html(block.alt) .. "</figcaption>" or "")
-				.. "</figure>"
+			html[#html + 1] = html_tag(
+				"figure",
+				{ class = "project-body-image" },
+				html_tag("img", { src = project_asset_url(slug, block.src), alt = block.alt, loading = "lazy" })
+					.. (block.alt ~= "" and html_tag("figcaption", {}, escape_html(block.alt)) or "")
+			)
 		elseif block.type == "youtube" then
-			local video_url = escape_html(block.url)
-			html[#html + 1] = '<figure class="project-body-video"><div class="project-video-frame"><iframe'
-				.. ' src="https://www.youtube-nocookie.com/embed/'
-				.. escape_html(block.id)
-				.. '" title="'
-				.. escape_html(title)
-				.. ' video on YouTube" loading="lazy"'
-				.. ' referrerpolicy="strict-origin-when-cross-origin"'
-				.. ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
-				.. " allowfullscreen></iframe></div><figcaption>"
-				.. (block.caption ~= "" and escape_html(block.caption) .. " - " or "")
-				.. '<a href="'
-				.. video_url
-				.. '">Watch on YouTube</a></figcaption></figure>'
+			html[#html + 1] = html_tag(
+				"figure",
+				{ class = "project-body-video" },
+				html_tag(
+					"div",
+					{ class = "project-video-frame" },
+					html_tag("iframe", {
+						src = "https://www.youtube-nocookie.com/embed/" .. block.id,
+						title = title .. " video on YouTube",
+						loading = "lazy",
+						referrerpolicy = "strict-origin-when-cross-origin",
+						allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+						allowfullscreen = true,
+					})
+				)
+					.. html_tag(
+						"figcaption",
+						{},
+						(block.caption ~= "" and escape_html(block.caption) .. " - " or "")
+							.. html_tag("a", { href = block.url }, "Watch on YouTube")
+					)
+			)
 		end
 	end
 	return table.concat(html, "\n")
@@ -218,19 +265,17 @@ local function render_project_gallery(slug, title)
 			end
 			filename = filename:gsub("_", " ")
 			local caption = filename:sub(1, 1):upper() .. filename:sub(2)
-			local image_url = escape_html(project_asset_url(slug, path:sub(#("portfolio/" .. slug .. "/") + 1)))
-			local alt = escape_html(title .. " — " .. caption)
-			images[#images + 1] = '<figure class="project-gallery-item"><a href="'
-				.. image_url
-				.. '" aria-label="Open full-size image: '
-				.. alt
-				.. '"><img src="'
-				.. image_url
-				.. '" alt="'
-				.. alt
-				.. '" loading="lazy" /></a><figcaption>'
-				.. escape_html(caption)
-				.. "</figcaption></figure>"
+			local image_url = project_asset_url(slug, path:sub(#("portfolio/" .. slug .. "/") + 1))
+			local alt = title .. " — " .. caption
+			images[#images + 1] = html_tag(
+				"figure",
+				{ class = "project-gallery-item" },
+				html_tag(
+					"a",
+					{ href = image_url, ["aria-label"] = "Open full-size image: " .. alt },
+					html_tag("img", { src = image_url, alt = alt, loading = "lazy" })
+				) .. html_tag("figcaption", {}, escape_html(caption))
+			)
 		end
 	end
 
@@ -238,9 +283,16 @@ local function render_project_gallery(slug, title)
 		return ""
 	end
 
-	return '<section class="project-gallery" aria-label="Project screenshots"><div class="project-gallery-grid" role="region" tabindex="0" aria-label="Scrollable project screenshots">'
-		.. table.concat(images, "\n")
-		.. "</div></section>"
+	return html_tag(
+		"section",
+		{ class = "project-gallery", ["aria-label"] = "Project screenshots" },
+		html_tag("div", {
+			class = "project-gallery-grid",
+			role = "region",
+			tabindex = "0",
+			["aria-label"] = "Scrollable project screenshots",
+		}, table.concat(images, "\n"))
+	)
 end
 
 local function render_project_cards()
@@ -263,17 +315,19 @@ local function render_project_page(slug, data)
 	local title = data.Title or slug
 	local cover = ""
 	if data.Cover and data.Cover ~= "" then
-		cover = '<img class="project-page-cover" src="'
-			.. escape_html(project_asset_url(slug, data.Cover))
-			.. '" alt="'
-			.. escape_html(title)
-			.. ' cover image" />'
+		cover = html_tag(
+			"img",
+			{ class = "project-page-cover", src = project_asset_url(slug, data.Cover), alt = title .. " cover image" }
+		)
 	end
 	local status = ""
 	if data.Status and data.Status ~= "" then
-		status = '<p class="project-status project-info-status"><span class="project-status-label">Status</span><span class="project-status-value">'
-			.. escape_html(data.Status)
-			.. "</span></p>"
+		status = html_tag(
+			"p",
+			{ class = "project-status project-info-status" },
+			html_tag("span", { class = "project-status-label" }, "Status")
+				.. html_tag("span", { class = "project-status-value" }, escape_html(data.Status))
+		)
 	end
 
 	local content = render(fs_helpers.read_file("src/pages/project.html"), {
@@ -331,7 +385,7 @@ for _, page in ipairs(pages) do
 	local html = render(layout, {
 		title = page.title,
 		description = page.description,
-		page_css = page.css and '<link rel="stylesheet" href="' .. page.css .. '" />' or "",
+		page_css = page.css and html_tag("link", { rel = "stylesheet", href = page.css }) or "",
 		header = header,
 		content = content,
 		footer = footer,
@@ -356,7 +410,7 @@ for _, path in ipairs(project_files) do
 		local html = render(layout, {
 			title = title,
 			description = data.Description or title,
-			page_css = '<link rel="stylesheet" href="/assets/portfolio/style.css" />',
+			page_css = html_tag("link", { rel = "stylesheet", href = "/assets/portfolio/style.css" }),
 			header = header,
 			content = content,
 			footer = footer,
