@@ -1,4 +1,5 @@
 ---
+Cover: assets/cover.png
 Title: Orbit Rush
 Status: Work in progress
 Description: A 2D boss rush game based in orbit movement
