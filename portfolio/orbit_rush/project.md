@@ -17,6 +17,8 @@ The first version of the project was made using a Android Phone because I was on
 
 Months after the jam, around July 2025, I was looking for projects to work on, and I found the working directory of the game on my phone. I recovered the project and started working on it again. I made the first rewrite in place, I rewrote all the scripts and modified all the scenes. Sadly, the codebase was messy and I was limiting myself too much on the initial codebase patterns, so it became very hard to work on. I gave up again due to irl life responsabilities.
 
+@[A gameplay of the remake from 2025](https://www.youtube.com/watch?v=1aUZ6HRWQFE)
+
 On the start of 2026, I moved, and I got a laptop by Febuary 2026. I was again looking back in something to work on, and decided to pick the game again. This time I wanted to start from scratch, and funnily enough, I was working at the [Arcadian Engine](https://theinfinityglitch.dev/portfolio/arcadian_engine) and a test project, so I turned it into Orbit Rush and started the third version of the game.
 
 Months after, the project got frozen because I burned out with school exams, responsabilities, third party projects issues, the engine + game heavy work etc. The game got off for months again.
