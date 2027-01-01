@@ -23,6 +23,8 @@ On the start of 2026, I moved, and I got a laptop by Febuary 2026. I was again l
 
 Months after, the project got frozen because I burned out with school exams, responsabilities, third party projects issues, the engine + game heavy work etc. The game got off for months again.
 
-In December 2026 I decided that I need to finish the game. I was tired of Godot, and using a custom engine wouldn't pay the stress. I was looking to learn Löve2D, so I challenged myself to finish the game using it.
+In December 2026 I decided that I need to finish the game. I was tired of Godot, and using a custom engine wouldn't pay the stress. I was looking to learn Löve2D, so I challenged myself to finish the game using it. I've also written the GDD of the game for the first time and I'm working with task lists.
 
 On the moment that I'm writing this page, the game is pretty early in development again, but I'm having fun using the engine and making the game.
+
+@[Progress so far. Just a orbit based movement + shooting](https://www.youtube.com/watch?v=dKAGnwkBQ7E)
